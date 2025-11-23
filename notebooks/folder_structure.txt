@@ -1,0 +1,354 @@
+📁 algo_trade
+│   📄 algo_config_master.xlsx
+│   📄 bar_aggregator.py
+│   📄 config_loader.py
+│   📄 data_logger.py
+│   📄 give_file_structure.py
+│   📄 helpers.py
+│   📄 live_parquet_viewer.py
+│   📄 main.py
+│   📄 merged_bars_parquet.py
+│   📄 parquet_excel_coverter.py
+│   📄 requirements.txt
+│   📄 risk_manager.py
+│   📄 setup.py
+│   📄 shoonya_api_connector.py
+│   📄 strategy_loader.py
+│   📄 symbol_generator.py
+│   📄 view_parquet.py
+│   📁 .git
+│   │   📄 COMMIT_EDITMSG
+│   │   📄 config
+│   │   📄 description
+│   │   📄 FETCH_HEAD
+│   │   📄 HEAD
+│   │   📄 index
+│   │   📄 ORIG_HEAD
+│   │   📄 REBASE_HEAD
+│   │   📁 hooks
+│   │   │   📄 applypatch-msg.sample
+│   │   │   📄 commit-msg.sample
+│   │   │   📄 fsmonitor-watchman.sample
+│   │   │   📄 post-update.sample
+│   │   │   📄 pre-applypatch.sample
+│   │   │   📄 pre-commit.sample
+│   │   │   📄 pre-merge-commit.sample
+│   │   │   📄 pre-push.sample
+│   │   │   📄 pre-rebase.sample
+│   │   │   📄 pre-receive.sample
+│   │   │   📄 prepare-commit-msg.sample
+│   │   │   📄 push-to-checkout.sample
+│   │   │   📄 sendemail-validate.sample
+│   │   │   📄 update.sample
+│   │   📁 info
+│   │   │   📄 exclude
+│   │   📁 logs
+│   │   │   📄 HEAD
+│   │   │   📁 refs
+│   │   │   │   📁 heads
+│   │   │   │   │   📄 master
+│   │   │   │   📁 remotes
+│   │   │   │   │   📁 11github
+│   │   │   │   │   │   📄 master
+│   │   │   │   │   📁 origin
+│   │   │   │   │   │   📄 master
+│   │   📁 objects
+│   │   │   📁 00
+│   │   │   │   📄 36b8e85d8c672deb82bf029e3c528de22c8876
+│   │   │   📁 01
+│   │   │   │   📄 1cc75762d330c9ac486f7a4c3bcd0f96375dd5
+│   │   │   📁 03
+│   │   │   │   📄 b19fb25c7fbd656c53a99ae12da26321ca6d1f
+│   │   │   📁 04
+│   │   │   │   📄 3b6349745884257b9d49e201dd1fe66622a65c
+│   │   │   │   📄 dd76d64aacf92dc44d5478158691ab4e63c3cf
+│   │   │   📁 05
+│   │   │   │   📄 0cdd74033b4692b937392cf39ae8fb6629b350
+│   │   │   │   📄 111bbb3f5136d0f0cf6b328dcdf810a77718e2
+│   │   │   │   📄 49525333c7efd0edd3f7c6dc781d83f8cd8586
+│   │   │   📁 07
+│   │   │   │   📄 84e3c9631f20d42f5faed8bf3c87e3e5903ec3
+│   │   │   📁 08
+│   │   │   │   📄 6df991c4388bd87738cce9887c4b514d3fc4b9
+│   │   │   📁 0d
+│   │   │   │   📄 3a1e264f4b02c00d91441ab21a14575b93104d
+│   │   │   📁 10
+│   │   │   │   📄 5ce2da2d6447d11dfe32bfb846c3d5b199fc99
+│   │   │   📁 12
+│   │   │   │   📄 53578cf7162f508aa1fe2784c829f2ae4b6063
+│   │   │   📁 13
+│   │   │   │   📄 309d435bbb439e13fd65baf6e5b3a1d6f4c023
+│   │   │   📁 15
+│   │   │   │   📄 8915f3e474da3e088b0556a53101d553cc2aa1
+│   │   │   📁 16
+│   │   │   │   📄 f1135d704bcf5aa574e186bd894d1b65c18fd2
+│   │   │   📁 17
+│   │   │   │   📄 c5b98c7e762f17e21ca57ba9a50affdafaf00d
+│   │   │   📁 1b
+│   │   │   │   📄 2f87d4ee97a0787be7df158ca19653d4fdd38f
+│   │   │   📁 1f
+│   │   │   │   📄 6158b8705c5852ea845d5850d488a85bb2f29e
+│   │   │   📁 20
+│   │   │   │   📄 2835a6e8995f7d08e4c7f16bad55fd3f829b10
+│   │   │   📁 22
+│   │   │   │   📄 0f119b9ce08b2bc320036ba0dcfe419158ef9f
+│   │   │   📁 23
+│   │   │   │   📄 40e0251b1a7d4db1b06be62663ab82b2b48efc
+│   │   │   📁 2a
+│   │   │   │   📄 be2010e4e21d6371d21c8233d5c60b8b6713d0
+│   │   │   📁 2f
+│   │   │   │   📄 c869999c0f4a4b2e756b68ef67caa86649139a
+│   │   │   📁 36
+│   │   │   │   📄 6dc27d6c60500adde27bfc5774d584cc1f8edf
+│   │   │   📁 38
+│   │   │   │   📄 a06ba1e8d9195fdec21b5ef66c7e7b421ec0c3
+│   │   │   📁 3a
+│   │   │   │   📄 89224e96f4051df5d8a5682c8cdd453a97e0e3
+│   │   │   📁 3c
+│   │   │   │   📄 46bc9b1c64a38416a53fafb2644b190f322f3e
+│   │   │   │   📄 597dfa5206f4beaaed908ae64b10841540b804
+│   │   │   📁 3e
+│   │   │   │   📄 009a68763570f2879ee963c826456dd7f928fe
+│   │   │   📁 42
+│   │   │   │   📄 af335f05e7a96778573db7408a72b0cb7312ba
+│   │   │   📁 43
+│   │   │   │   📄 6e5e675464232c722ea38a8b9483d06d1ebe07
+│   │   │   📁 44
+│   │   │   │   📄 3c83e341cf2c2c891ed87337b51ebd9c22064f
+│   │   │   📁 45
+│   │   │   │   📄 d419988940556f0acb8dad68d0e1702405c1f9
+│   │   │   📁 49
+│   │   │   │   📄 72ec8b7d3d6c9f943f4375a4a261c6492e9222
+│   │   │   📁 4b
+│   │   │   │   📄 65bd019311511ef767765f9333ecdc99ea0401
+│   │   │   📁 4c
+│   │   │   │   📄 6c98a0085edb8a59b6bef3fb6bdb30e8af873c
+│   │   │   📁 4d
+│   │   │   │   📄 0014dd45a535b172045109bd923311df650d1b
+│   │   │   │   📄 f3c763cb31ddbe1f39463e7c4cfd6ad8493c99
+│   │   │   📁 4f
+│   │   │   │   📄 1eb49e7b7a74bc0ffa92c197c4eef8ec8e8482
+│   │   │   │   📄 86552004bd8af3e85a640a3084d9a4bd33240f
+│   │   │   │   📄 9b154091247d098cac2e24ab01906fd6b674a9
+│   │   │   │   📄 ed1b24f6a17d9618e89e9a64575b9f42b32395
+│   │   │   📁 50
+│   │   │   │   📄 521f0cf89d2c4e7111e3222cdca8332742c2f7
+│   │   │   📁 52
+│   │   │   │   📄 449079e9e70fc6508ec468c1694f25f0d9c5b9
+│   │   │   📁 55
+│   │   │   │   📄 96b44786f04e4810aefe9f8d712f08ed310f71
+│   │   │   │   📄 bb4827ef8d78742b755bc2eaa97f8f73f349f8
+│   │   │   📁 56
+│   │   │   │   📄 48d0ab8dbb8b5c8a6cb0f06c37b721602babf9
+│   │   │   📁 5b
+│   │   │   │   📄 43889d1e6104a8855ddad1f82c172a120b1292
+│   │   │   📁 5e
+│   │   │   │   📄 eb51bcb65b173bceecbf01888dbdb3f0bd9cb9
+│   │   │   📁 5f
+│   │   │   │   📄 05d3b933a4284dabd8e10a08e5c837bd694180
+│   │   │   📁 60
+│   │   │   │   📄 34664052aceb05617d863331fb76a1f3e3a27a
+│   │   │   │   📄 483718000a0675c7ba2f6fe8b0042c82ca4f5b
+│   │   │   📁 63
+│   │   │   │   📄 2b7b4528addc5845d86829eb0c80569ffecb04
+│   │   │   📁 64
+│   │   │   │   📄 335691f40fc33078acd1222c8d612f0299b0eb
+│   │   │   📁 65
+│   │   │   │   📄 1ec83c57b59dcbb40255592e58b9efa05521a7
+│   │   │   📁 67
+│   │   │   │   📄 0ebaf349c3e2f75caf8b7fc29bfbe10d2ab058
+│   │   │   📁 68
+│   │   │   │   📄 f9b10d98c74907f1268ad170d43eaf9b5cc9fb
+│   │   │   📁 69
+│   │   │   │   📄 c4ac673776542b33ddb9289aaa8f0f2b418b36
+│   │   │   📁 6b
+│   │   │   │   📄 00f69bec7b172d17802cdf0a9a61bfd84a1ced
+│   │   │   │   📄 7f40b9769556231c7170494060403cfeaa9880
+│   │   │   📁 6c
+│   │   │   │   📄 740dd8efdd6cb9fe750b340c6bcadf54a06cf7
+│   │   │   📁 6d
+│   │   │   │   📄 c9f90c3108ec25c34e752292946b23007c0d79
+│   │   │   📁 73
+│   │   │   │   📄 4f02e4a9d1af527b469017a4b71248a85857a6
+│   │   │   │   📄 9fe2176d4d0bc1d88f766700533bf2cb723bc4
+│   │   │   📁 74
+│   │   │   │   📄 8a423f3b068c61a858a5fcc54a2ebae1ef515c
+│   │   │   📁 78
+│   │   │   │   📄 708ba0a5c44f58440622c903ca874b5c6ce2eb
+│   │   │   📁 7a
+│   │   │   │   📄 53076dbc8ac9f3005eb6ca2810e74763edeffb
+│   │   │   │   📄 fad2428721aa1b8cfe16ba0329455bb789c512
+│   │   │   📁 7d
+│   │   │   │   📄 06951bcb9312a3cae31d6581cb6b910e226958
+│   │   │   📁 85
+│   │   │   │   📄 de9cf93344b897ee6b677d44c645d747f82b0c
+│   │   │   📁 88
+│   │   │   │   📄 27d8bf6f7abe7a3cda16dbd0a45e78b0baae50
+│   │   │   │   📄 54fe2ccd19817bf8ff00d9c3b63476cbca008d
+│   │   │   │   📄 8cdea3416d4f2263b7781f308b25b542ba0d60
+│   │   │   │   📄 f92a8e5c5cff45444ba1394da0ab49ed0eca07
+│   │   │   📁 8a
+│   │   │   │   📄 1bf9d92910c045a950f87ec3239de72da4e53c
+│   │   │   │   📄 1cd8b5100a3aaeddbb484f54f26c7c02ff9821
+│   │   │   │   📄 c6d73ea690106151733067fb692e85920a1669
+│   │   │   📁 8b
+│   │   │   │   📄 137891791fe96927ad78e64b0aad7bded08bdc
+│   │   │   📁 8d
+│   │   │   │   📄 bb76463a2cefa83358b27e69ff287bdf76fe40
+│   │   │   📁 8f
+│   │   │   │   📄 315c963483b61eb60d50501f74d2a50917c10d
+│   │   │   📁 93
+│   │   │   │   📄 95790b8ad0f785ee6daa70da5c4859db632da8
+│   │   │   📁 94
+│   │   │   │   📄 a25f7f4cb416c083d265558da75d457237d671
+│   │   │   📁 97
+│   │   │   │   📄 824ec9b0149e48c91dce4fee530335b327c686
+│   │   │   📁 99
+│   │   │   │   📄 8ac5d705bb1fce20ded028266df1e9a0a4ee69
+│   │   │   📁 9c
+│   │   │   │   📄 b9ff0a2b92862dd42b1bac7b9883a0bd21110d
+│   │   │   📁 9f
+│   │   │   │   📄 353aec971efcb22c738ab57426ee526d80b594
+│   │   │   📁 a1
+│   │   │   │   📄 5dd7eb5c10a8f59b0ed36f4fea251303c988ce
+│   │   │   📁 a4
+│   │   │   │   📄 58ba9c34e810f118b8d7c9331e14156357bbf7
+│   │   │   📁 a7
+│   │   │   │   📄 c88bbeac99ff9873a8ab83f841c1110c26f216
+│   │   │   📁 a9
+│   │   │   │   📄 35a069fa31a524ce7168da44e8f32f8f248137
+│   │   │   │   📄 ccc914f0b27f34d33c44d7ddfeb9bac3ba959e
+│   │   │   📁 aa
+│   │   │   │   📄 328853bf70f7cf3e9e6b90cd5d13bced680277
+│   │   │   │   📄 eac963b3b2eebd5cbd4ff18dca634481aea22a
+│   │   │   📁 ac
+│   │   │   │   📄 adab55bc6dc9a6f79e18a9d8be38089f0eaf27
+│   │   │   📁 ad
+│   │   │   │   📄 b7b7caca50f90398db74a9cac8634d060714d3
+│   │   │   │   📄 b96939e4902f2e324ea8e232ddcbb9607341e7
+│   │   │   📁 b0
+│   │   │   │   📄 db51fbfeb6c46942716733a35ec34939f0f130
+│   │   │   📁 b1
+│   │   │   │   📄 86c97ed982dd67ae59f0e67b13a38732c46d4b
+│   │   │   📁 b7
+│   │   │   │   📄 c9f3a83190b8c4e5407a7386111d478414effb
+│   │   │   📁 ba
+│   │   │   │   📄 7a906955d0c07f64c040ea3391dbf0d44f182a
+│   │   │   📁 bd
+│   │   │   │   📄 dced9472ba37b583a582e84def99163a7d6479
+│   │   │   📁 c0
+│   │   │   │   📄 1214f562b362df9dbce2bc4d77fb82695763a4
+│   │   │   │   📄 786e4f8e763199333464ba1c8e7a2134d153fa
+│   │   │   📁 c2
+│   │   │   │   📄 86d7820e00c53560b2ac30bf4957355262e17d
+│   │   │   │   📄 d04797c7c595a72aa280f6bc3c5752f9bc0b76
+│   │   │   📁 c4
+│   │   │   │   📄 0881936a58409e696d5dce871a270f52e43a02
+│   │   │   │   📄 60a8407569f8321bd0cbde772640a0663c78e1
+│   │   │   📁 c5
+│   │   │   │   📄 5838b549256d2fa654be3e22ae78bb216d03ce
+│   │   │   📁 c6
+│   │   │   │   📄 32d8d6e6e28b66a54ab7dbc36e9e7d8d8eaa0c
+│   │   │   │   📄 65fc889739057e3bf834974f3b6c4aa663db58
+│   │   │   │   📄 ca2fef5b97deb7b75f20fcecf1a2777068d728
+│   │   │   📁 c9
+│   │   │   │   📄 bbc3c6095eb2e7f162b90ff0915c0b902334a1
+│   │   │   │   📄 e9147c724ac4ebb4c1401a9393805895514c8f
+│   │   │   📁 cc
+│   │   │   │   📄 61e86d7028218adc172ebb7515b010f398ee09
+│   │   │   📁 cd
+│   │   │   │   📄 6579debc5ff47668d4d1a00493a08ddc5e3dab
+│   │   │   │   📄 937d9bdb6d55468f3794d75f15dc0f026e0990
+│   │   │   📁 ce
+│   │   │   │   📄 af172af7e008038d4ed52f603278834ba07efe
+│   │   │   📁 d0
+│   │   │   │   📄 054e6da1ac4be46b545fe2d28460b65fbe82f3
+│   │   │   │   📄 876a78d06ac03b5d78c8dcdb95570281c6f1d6
+│   │   │   │   📄 8ce368786275ae25f0ce8a72d116876a8aa91f
+│   │   │   📁 d1
+│   │   │   │   📄 c28fd16a3008efa9d138dc64f71e3536228df8
+│   │   │   📁 d2
+│   │   │   │   📄 aaaadde44117d47b4a6ed3eb103b0b3587ffa2
+│   │   │   📁 d5
+│   │   │   │   📄 1446f94e7f0f18f3537700504d841664ff60f4
+│   │   │   │   📄 54ab07d0a7e594db8983c6c43fafc6111b172a
+│   │   │   📁 d7
+│   │   │   │   📄 378f3c1f585c1926f03f5b290717d38d37c7b1
+│   │   │   📁 d8
+│   │   │   │   📄 2a37400337313e959f519ee069b0b3f3d3fc25
+│   │   │   │   📄 ebbf6c9fd1f2847bf7643ed0605b1d0741546f
+│   │   │   📁 da
+│   │   │   │   📄 5d8d29f67c0910ff14144c0a52594938ac436b
+│   │   │   │   📄 de15a79bfa99110ce1eaac16d610352cbc669e
+│   │   │   📁 dc
+│   │   │   │   📄 c66089f78c4224947139738af98e683ec15cfe
+│   │   │   📁 de
+│   │   │   │   📄 751e0d670d58041a5961b27b2b0f7a961a3c14
+│   │   │   📁 e3
+│   │   │   │   📄 61a7486c58f6ab0cc7bad753cffe99e581b59b
+│   │   │   📁 e6
+│   │   │   │   📄 5e2c3998dc182c118acba592e5e461b8b386ef
+│   │   │   │   📄 9de29bb2d1d6434b8b29ae775ad8c2e48c5391
+│   │   │   📁 e8
+│   │   │   │   📄 1c75c37560f91aa8861373c162e2351a7e7d18
+│   │   │   │   📄 b47ccd44bc464fd7cbd2f78b0c32e7090ab01a
+│   │   │   📁 ee
+│   │   │   │   📄 68551b8fa482ea9cf8c03f03064b2ad181d264
+│   │   │   📁 ef
+│   │   │   │   📄 02aa2bf6c028050bfce9a1986793934421926d
+│   │   │   📁 f1
+│   │   │   │   📄 b0597bdf4b0b5b443133cd2e2da7999c0af926
+│   │   │   📁 f2
+│   │   │   │   📄 7e8fb404e7b298c028d63cf43b695fefaebae7
+│   │   │   📁 f4
+│   │   │   │   📄 3e74de17b2a77996b4503fdf398eeb38d66897
+│   │   │   📁 f5
+│   │   │   │   📄 4cfd2cbf227eaf13914c04a2f8f372e00530f1
+│   │   │   📁 f6
+│   │   │   │   📄 d4dc082da5448e8c09c47edfe66a3c458785f8
+│   │   │   📁 f8
+│   │   │   │   📄 b7579e5dcde6e760bc5d002cbbb2175a53a663
+│   │   │   📁 fb
+│   │   │   │   📄 0518160302e17c49906a01baf2b52e42c9fdb2
+│   │   │   │   📄 c781d4076e870dce907f59776013d0048122dc
+│   │   │   📁 info
+│   │   │   📁 pack
+│   │   📁 refs
+│   │   │   📁 heads
+│   │   │   │   📄 master
+│   │   │   📁 remotes
+│   │   │   │   📁 11github
+│   │   │   │   │   📄 master
+│   │   │   │   📁 origin
+│   │   │   │   │   📄 master
+│   │   │   📁 tags
+│   📁 data_sto
+│   │   📄 generated_symbols.xlsx
+│   │   📁 live_feeds
+│   │   │   📁 LiveFeed-2025-11-18
+│   │   │   │   📁 bars_15-00-55
+│   │   │   │   │   📄 part_000000.parquet
+│   │   │   │   │   📄 part_000001.parquet
+│   │   │   │   │   📄 part_000002.parquet
+│   │   │   │   │   📄 part_000003.parquet
+│   │   │   │   │   📄 part_000004.parquet
+│   │   │   │   │   📄 part_000005.parquet
+│   │   │   │   │   📄 part_000006.parquet
+│   │   │   │   │   📄 part_000007.parquet
+│   │   │   │   │   📄 part_000008.parquet
+│   │   📁 ParquetExcel
+│   │   📁 processed
+│   │   │   📄 merged_LiveFeed-2025-11-14_2025-11-14_13-53-54.parquet
+│   │   │   📄 merged_LiveFeed-2025-11-14_2025-11-14_13-58-08.parquet
+│   │   │   📄 merged_LiveFeed-2025-11-18_2025-11-18_14-59-56.parquet
+│   📁 notebooks
+│   │   📄 Detailed project manual.txt
+│   │   📄 folder_structure.txt
+│   │   📄 shoonya-Python-API.pdf
+│   │   📄 zallfolder_structure.txt
+│   📁 utility_collection
+│   │   📄 give_file_structure.py
+│   │   📄 live_parquet_viewer.py
+│   │   📄 merged_bars_parquet.py
+│   │   📄 parquet_excel_coverter.py
+│   │   📄 view_parquet.py

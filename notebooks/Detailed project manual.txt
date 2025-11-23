@@ -1,0 +1,181 @@
+Here is a detailed project manual based on all the files you have provided and the work we have done.
+
+---
+
+## **Project Manual: Excel-Driven Shoonya Trader**
+
+### 1. 🚀 Project Overview
+
+This project is a high-performance, multi-threaded data pipeline. Its primary purpose is to:
+1.  Log into the Shoonya API.
+2.  Subscribe to a list of instruments defined in Excel.
+3.  Receive live WebSocket tick data.
+4.  Filter and clean this data using rules from Excel.
+5.  Aggregate the clean ticks into 1-second OHLC bars.
+6.  Save these bars efficiently to Parquet files.
+
+The entire system is built on a **Producer-Consumer** model, which uses Queues to pass data between different parts of the program. This makes it very fast, as no component has to wait for another.
+
+### 2. Diagram: The Data Flow
+
+This is the path your data takes from the exchange to your hard drive.
+
+
+
+1.  **Excel Config:** The "Control Panel" that configures all modules.
+2.  **Shoonya Connector:** "Produces" clean ticks (Producer 1).
+3.  **Tick Queue:** A temporary holding area for live ticks.
+4.  **Bar Aggregator:** "Consumes" ticks and "Produces" bars (Consumer 1 / Producer 2).
+5.  **Bar Queue:** A temporary holding area for 1-second bars.
+6.  **Data Logger:** "Consumes" bars and saves them to disk (Consumer 2).
+7.  **Parquet File:** The final, saved data on your hard drive.
+
+---
+
+### 3. 🐍 Core Python Components (The Engine)
+
+Here is what each major `.py` file does.
+
+#### `main.py`
+* **Purpose:** The **Ignition Key**.
+* **What it does:** This file starts everything. It creates the `tick_queue` and `bar_queue`, loads the main configuration, starts the `ShoonyaAPI`, `BarAggregator`, and `DataLogger` threads, and then waits.
+* **To Stop:** You press `Ctrl+C` in the terminal where this is running.
+
+#### `config_loader.py` (in `shoonyaalgotrader/utils/`)
+* **Purpose:** The **Librarian**.
+* **What it does:** This is the *only* file that reads your `algo_config_master.xlsx`. Its job is to find the file, load any sheet you ask for (like `tick_fields` or `credentials`), and *clean* the column headers (e.g., remove extra spaces) before giving the data to another script.
+
+#### `shoonya_api_connector.py`
+* **Purpose:** The **Data Receiver & Gatekeeper** (Producer 1).
+* **What it does:**
+    1.  Uses the `credentials` sheet to log into the Shoonya REST API.
+    2.  Uses the `symbol_generator`'s list to subscribe to all 44 tokens over the WebSocket.
+    3.  **Most Important Job:** It receives the raw, messy JSON tick from Shoonya.
+    4.  It immediately reads your `tick_fields` sheet to know:
+        * Which fields to **keep** (e.g., `lp`, `ft`, `oi`).
+        * Which fields to **drop** (e.g., `bp`, `sp` if `Include` is `FALSE`).
+        * What to **rename** them to (e.g., `lp` becomes `close`).
+    5.  It places this small, clean Python dictionary onto the `tick_queue`.
+
+#### `bar_aggregator.py`
+* **Purpose:** The **Factory** (Consumer 1 / Producer 2).
+* **What it does:**
+    1.  It pulls the clean ticks from the `tick_queue` as fast as they arrive.
+    2.  It groups these ticks by their `token`.
+    3.  It collects all ticks that arrive within the same 1-second window.
+    4.  It calculates the `open`, `high`, `low`, `close`, `volume`, and `tick_count` for that 1-second period.
+    5.  It places this finished 1-second bar onto the `bar_queue`.
+
+#### `data_logger.py`
+* **Purpose:** The **Archivist** (Consumer 2).
+* **What it does:**
+    1.  It pulls the finished 1-second bars from the `bar_queue`.
+    2.  It **reads your `tick_fields` sheet** one time at the start to build a list of *which columns to save* and in *what order*.
+    3.  It collects bars in memory until it has a full batch (e.g., 500 bars, set in `project_config`).
+    4.  It writes this entire batch to a new, time-stamped `.parquet` file in the data directory.
+
+#### `symbol_generator.py`
+* **Purpose:** The **Shopping List Creator**.
+* **What it does:**
+    1.  It runs **once** at the very beginning.
+    2.  It reads your `symbol_config` sheet.
+    3.  It gets the live spot prices for NIFTY, BANKNIFTY, etc.
+    4.  It calculates the ATM (At-The-Money) strikes.
+    5.  It builds the full trading symbol names (e.g., `NIFTY25NOV25C25600`).
+    6.  It calls the Shoonya REST API (`get_token_for_symbol`) to find the official Shoonya token (e.g., `52857`) for each symbol.
+    7.  It gives this final list of tokens to the `shoonya_api_connector` to subscribe.
+
+---
+
+### 4. 📊 The Control Panel (`algo_config_master.xlsx`)
+
+This is your main interface for controlling the bot. **All changes are made here.**
+
+#### `credentials` Sheet
+* **Purpose:** Holds your secret login info.
+* **How to Use:** Fill in your `user`, `password`, `vendor_code`, `api_secret`, and `totp_token`.
+* **Critical:** The `totp_token` is the *secret key* you get from your 2FA app (like Google Authenticator) when you first set it up. It is a long string of letters and numbers, **not** the 6-digit code that changes every 30 seconds.
+
+#### `project_config` Sheet
+* **Purpose:** General settings for the whole application.
+* **How to Use:**
+    * `bar_interval_seconds`: Set to `1` for 1-second bars. Set to `60` for 1-minute bars.
+    * `no_bar_batch`: How many bars to save in each Parquet file. `500` is a good default.
+    * `data_storage_path`: The *main* folder where your data will be saved.
+
+#### `symbol_config` Sheet
+* **Purpose:** Defines your **tradable universe**.
+* **How to Use:**
+    * To **add a new stock** (e.g., "TCS"), add new rows `tcs_eq`, `tcs_options`, etc., and fill in the parameters (`symbol`, `underlying_exchange`, `nfo_base_symbol`).
+    * To **trade fewer strikes**, find the `nifty_options` row and change `no_strikes` from `5` to `2`. The `symbol_generator` will now only get 2 call and 2 put strikes.
+
+#### `tick_fields` Sheet
+* **Purpose:** The **Master Data Control Panel**. It controls what data you capture, what you name it, and how you save it.
+* **How it Works:** This sheet controls the *entire* data pipeline from start to finish.
+
+
+
+* **How to Use This Sheet (Practical Examples):**
+
+    * **Task 1: How to Add or Remove a Column from your Parquet File**
+        * You control this with the **`Include`** column (Column C).
+        * **To REMOVE a column** (e.g., you don't care about `open_interest`):
+            1.  Find the row where `Label (Final Column)` is `open_interest`.
+            2.  Change its `Include` value from `TRUE` to **`FALSE`**.
+            3.  Save the Excel file and restart `main.py`.
+        * **To ADD a column** (e.g., you want to start saving `bid_price`):
+            1.  Find the row where `Label (Final Column)` is `bid_price`.
+            2.  Change its `Include` value from `FALSE` to **`TRUE`**.
+            3.  Save the Excel file and restart `main.py`.
+
+    * **Task 2: How to Re-Order Columns in your Parquet File**
+        * You control the final column order by **re-ordering the rows** in this sheet.
+        * **Example:** You want `ts_human` and `token` to be the *last* two columns.
+            1.  In Excel, select the entire rows for `ts_human` and `token`.
+            2.  **Cut** them (Ctrl+X).
+            3.  Scroll to the bottom and **Insert** the cut rows (Ctrl+V).
+            4.  Save the Excel file and restart `main.py`.
+        * **Result:** The `data_logger` will now build the Parquet file with `ts_human` and `token` as the last two columns.
+
+    * **Task 3 (Advanced): How to Add a *New* Field from Shoonya**
+        * **Example:** You want to add Shoonya's "Average Traded Price" (raw key `ap`).
+            1.  Go to the *last row* of your `tick_fields` sheet.
+            2.  Add a new row:
+                * `Shoonya Parameter`: `ap`
+                * `Label (Final Column)`: `avg_price`
+                * `Include`: `TRUE`
+                * `Full Name (Remarks)`: `Day's Avg Traded Price`
+            3.  Save and restart. The system will *automatically* pick up this new field, rename it to `avg_price`, and save it to your Parquet file. **No code change is needed.**
+
+#### `strategy_config` & `risk_rules` Sheets
+* **Purpose:** These are for your future trading logic and safety overrides.
+* **How to Use:** Your future `strategy.py` file will read `strategy_config` to get its parameters (like RSI `period` = 14). Your future `order_manager.py` will read `risk_rules` to check `max_loss_per_day` before placing a trade.
+
+---
+
+### 5. 🛠️ How to Operate & Troubleshoot
+
+#### How to Start
+1.  Open your terminal.
+2.  Activate your virtual environment: `E:\algo_trade\.venv\Scripts\activate`
+3.  Run the main file: `python E:\algo_trade\main.py`
+4.  **IMPORTANT:** For data to flow, you must run this **during live market hours**.
+
+#### How to Stop
+1.  Go to the terminal where the script is running.
+2.  Press **`Ctrl+C`**.
+3.  The program will log "User interrupted. Stopping..." and shut down all threads gracefully.
+
+#### Common Error Troubleshooting
+* **ERROR:** `WARNING: Sheet 'tick_fields' missing columns: ['Shoonya Parameter', ...]`
+    * **Cause:** You have a **typo in a header** (Row 1) of your `tick_fields` Excel sheet.
+    * **Solution:** Open the sheet. Manually check that Cell A1 is *exactly* `Shoonya Parameter`, B1 is `Label (Final Column)`, etc. (The `config_loader.py` already fixes spaces, so this must be a typo).
+
+* **ERROR:** `[Filter] Tick renaming enabled. Keeping 2 fields.`
+    * **Cause:** Your headers are correct, but you have set the `Include` column to `FALSE` (or left it blank) for all your data rows (like `lp`, `ft`, `oi`).
+    * **Solution:** Open `tick_fields` and set the `Include` column (Column C) to **`TRUE`** for all the fields you want to save.
+
+* **ERROR:** `WARNING - Skipping tick with missing price/time: ...` (This is the error you just fixed)
+    * **Cause 1 (Normal):** You are running the program when the **market is closed**. The initial data snapshots from Shoonya have no live timestamp, so the aggregator correctly skips them. This is not a bug.
+    * **Cause 2 (Bug):** There is a data mismatch. For example, the connector is renaming `lp` to `close`, but `bar_aggregator.py` is still looking for `last_price`.
+    * **Solution:** Make sure the `tick_data.get('...')` in `bar_aggregator.py` (e.g., `tick_data.get('close')`) *exactly* matches the name in the `Label (Final Column)` of your `tick_fields` sheet.
